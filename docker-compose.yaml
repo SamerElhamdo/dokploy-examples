@@ -1,0 +1,26 @@
+services:
+  webtop:
+    image: lscr.io/linuxserver/webtop:ubuntu-xfce
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Damascus
+      - TITLE=EncryptoSystem Webtop
+      - PASSWORD=MyStrongPassword123!
+    volumes:
+      - ./data:/config
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - dokploy-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.webtop.rule=Host(`desktop.encryptosystem.com`)"
+      - "traefik.http.routers.webtop.entrypoints=web,websecure"
+      - "traefik.http.routers.webtop.service=webtop"
+      - "traefik.http.services.webtop.loadbalancer.server.port=3000"
+      - "traefik.http.routers.webtop.tls=true"
+
+networks:
+  dokploy-network:
+    external: true
